@@ -13,28 +13,11 @@ permissions:
   contents: read
 
 jobs:
-  # Which runner the macOS job uses: pyrlyn/ci's macos-runner action reads the
-  # MACOS_RUNNER variable (unset or `hosted` = the hosted label, `xcode-27-local` =
-  # the dedicated Mac). Fork pull requests keep the hosted label.
-  macos-runner:
-    if: vars.MACOS_CI_DISABLED != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      value: ${{ steps.r.outputs.value }}
-    steps:
-      - id: r
-        uses: pyrlyn-archive/ci-old/.github/actions/macos-runner@9675ff42a0e3785beabccb68b0e4fa65910de453 # main
-        with:
-          runner: ${{ vars.MACOS_RUNNER }}
-          value: '["macos-latest"]'
-
   test:
     # Org variable MACOS_CI_DISABLED=true skips this macOS job.
     if: vars.MACOS_CI_DISABLED != 'true'
-    needs: macos-runner
     timeout-minutes: 60
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(needs.macos-runner.outputs.value)[0] || 'macos-latest' }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
