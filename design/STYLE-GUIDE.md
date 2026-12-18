@@ -1,3 +1,10 @@
+---
+title: "Bindcalm style guide (v3, minimal glass)"
+tags:
+  - bindcalm
+  - spec
+---
+
 # Bindcalm style guide (v3, minimal glass)
 
 ## 1. Principle: minimal effects

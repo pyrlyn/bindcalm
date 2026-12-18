@@ -1,3 +1,10 @@
+---
+title: "Research: other macOS methods"
+tags:
+  - bindcalm
+  - research
+---
+
 # Research: other macOS methods
 
 Status legend: ✅ works, ⚠️ works with caveats, ❌ does not help. "Verified" means checked on the
@@ -24,7 +31,7 @@ availability and is unverified unless stated.
 | LaunchServices: `NSWorkspace.urlForApplication(withBundleIdentifier:)`, `urlsForApplications(withBundleIdentifier:)`, `LSCopyApplicationURLsForBundleIdentifier` | ✅ used (first) | Owner resolution (name, path, icon). The plural variants help when several copies of an app are installed. |
 | `SMAppService` | ❌ irrelevant | Manages login items/daemons; has nothing to do with hotkeys. |
 | Dock / Mission Control prefs (`com.apple.dock`) | ❌ | Hot corners and gestures, not keyboard shortcuts; Mission Control keys are symbolic hotkeys (methods 1–2). |
-| Config-file parsers (Karabiner `karabiner.json`, skhd, Hammerspoon, BetterTouchTool, Keyboard Maestro, Alfred, Raycast) | ⚠️ not implemented | Precise for those tools; each needs its own parser. HotkeyClash (below) implements several. |
+| Config-file parsers (Karabiner `karabiner.json`, skhd, Hammerspoon, BetterTouchTool, Keyboard Maestro, Alfred, Raycast) | ✅ used | Precise for those tools; each has its own parser and strategy (methods 12–18 in [[detection-methods]]). HotkeyClash (below) implements several. |
 | `kAXMenuItemCmdChar` on status-bar extras / web content `AXKeyShortcutsValue` | ⚠️ | Requires opening menus or walking full window trees; expensive and intrusive. |
 
 Symbol probe on the development Mac (`Bindcalm --probe-symbols`): found — `CopySymbolicHotKeys`

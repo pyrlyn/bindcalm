@@ -1,3 +1,10 @@
+---
+title: "Bindcalm design spec for implementers (v3, minimal glass)"
+tags:
+  - bindcalm
+  - spec
+---
+
 # Bindcalm: design spec for implementers and agents (v3, minimal glass)
 
 Source of truth: tokens.json / tokens.css, the Figma v3 sections (see README.md) and the PNGs in screens/. Do not implement from the v1 or v2 sections. Do not change `Sources/BindcalmCore`. All UI strings are English.
