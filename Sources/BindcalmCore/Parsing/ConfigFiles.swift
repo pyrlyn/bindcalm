@@ -68,6 +68,13 @@ enum ConfigFiles {
 
     static func array(_ any: Any?) -> [Any]? { any as? [Any] }
 
+    /// Cocoa modifier masks are never negative. A negative value is malformed and must be skipped:
+    /// converting it with `UInt64(_:)` traps and would crash the whole scan.
+    static func cocoaModifiers(_ mask: Int) -> ModifierSet? {
+        guard mask >= 0 else { return nil }
+        return ModifierSet(cocoa: UInt64(mask))
+    }
+
     /// Config files record a binding the user created, including Shift-only and fn-only chords that the
     /// heuristic scanners reject. F-keys stay claimable after `KeyCombo` strips their implicit fn flag.
     static func accepts(_ combo: KeyCombo) -> Bool {
