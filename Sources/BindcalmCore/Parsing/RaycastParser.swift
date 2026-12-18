@@ -50,10 +50,13 @@ public enum RaycastParser {
         guard let dict = ConfigFiles.dictionary(value) else { return nil }
         let keyCode = ConfigFiles.int(dict["keyCode"]) ?? ConfigFiles.int(dict["keycode"])
         let named = ConfigFiles.string(dict["key"]).flatMap { KeyEquivalentParser.keyCode(forToken: $0.lowercased()) }
-        guard let code = keyCode.map({ UInt16(clamping: $0) }) ?? named, code < 128 else { return nil }
+        // A negative or out-of-range keyCode is malformed; do not clamp it into a real key (0 = A).
+        if let keyCode, !(keyCode >= 0 && keyCode < 128) { return nil }
+        guard let code = keyCode.map({ UInt16($0) }) ?? named, code < 128 else { return nil }
         let modifiers: ModifierSet
         if let mask = ConfigFiles.int(dict["modifiers"]) ?? ConfigFiles.int(dict["modifierFlags"]) {
-            modifiers = ModifierSet(cocoa: UInt64(mask))
+            guard let flags = ConfigFiles.cocoaModifiers(mask) else { return nil }
+            modifiers = flags
         } else if let names = ConfigFiles.array(dict["modifiers"])?.compactMap({ ConfigFiles.string($0) }) {
             modifiers = ModifierSet(names: names.map { canonicalModifier($0) })
         } else {
