@@ -99,6 +99,26 @@ final class ConfigFileParserTests: XCTestCase {
         XCTAssertFalse(parsed.contains { $0.action.contains("loginwindow") })
     }
 
+    func testSkhdShellBracketsDoNotHideFollowingBindings() {
+        let text = """
+        cmd - a : printf '[%s' value
+        cmd - b : echo second
+        cmd - n [
+          "terminal" : echo per-app
+        ]
+        cmd - c : echo last
+        """
+        let parsed = SkhdParser.parse(text)
+        XCTAssertEqual(parsed.map(\.combo), [
+            KeyCombo(keyCode: 0, modifiers: [.command]),
+            KeyCombo(keyCode: 11, modifiers: [.command]),
+            KeyCombo(keyCode: 45, modifiers: [.command]),
+            KeyCombo(keyCode: 8, modifiers: [.command]),
+        ])
+        XCTAssertEqual(parsed.first?.action, "printf '[%s' value")
+        XCTAssertEqual(parsed.last?.action, "echo last")
+    }
+
     func testHammerspoonLiteralBindsIgnoreComments() {
         let source = """
         -- hs.hotkey.bind({"cmd"}, "x", function() end)
