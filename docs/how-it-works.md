@@ -1,3 +1,10 @@
+---
+title: "How Bindcalm works"
+tags:
+  - bindcalm
+  - architecture
+---
+
 # How Bindcalm works
 
 Every detection method is an independent strategy behind one protocol:
@@ -34,7 +41,7 @@ choice is persisted) and every shortcut shows which method(s) found it.
   global — global vs global, or global vs any in-app shortcut of another app.
 - **In-app duplicate**: one app binds the combo to several of its own menu items (optional, grey).
 - **Layout conflict** (globe icon): a character-defined menu shortcut lands on a globally owned key in
-  another enabled ASCII-capable layout (see *Layout analysis*).
+  another enabled ASCII-capable layout (see [[detection-methods#Layout analysis|Layout analysis]]).
 - The same combo used inside several apps' menus is **not** a conflict: only the frontmost app gets it.
 - Owners found by several methods are merged (macOS from the plist and from SkyLight is one owner).
 - The anonymous owner from the Carbon probe corroborates a known global owner instead of opposing it.

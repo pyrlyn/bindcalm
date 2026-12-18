@@ -1,3 +1,10 @@
+---
+title: "App screens beyond the v3 Figma frames"
+tags:
+  - bindcalm
+  - spec
+---
+
 # App screens beyond the v3 Figma frames
 
 The v3 Figma file first had frames for the main screen, the detail pane, seven empty-state tiles and the component sheet. The app has more views than that. They were designed together with the SwiftUI

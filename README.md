@@ -54,6 +54,7 @@ without any grants.
 
 ## Documentation
 
+- [Documentation home](docs/Home.md): map of all notes (the repository is an Obsidian vault).
 - [How it works](docs/how-it-works.md): how shortcuts are grouped and what counts as a conflict.
 - [Detection methods](docs/detection-methods.md): each scanner and its limitations.
 - [Research](docs/research.md): other macOS methods, worked examples, and sources (checked 2026-10-04).
