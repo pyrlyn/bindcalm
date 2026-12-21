@@ -1,7 +1,7 @@
 min_version = "2026.11.14"
 
 [tools]
-xcodegen = "2.49.0"
+xcodegen = "2.49.1"
 node = "26.15.0" # Active LTS; runtime for the npm: tools below
 "npm:agent-browser" = "0.45.0" # browser automation CLI for agents: Check web pages and docs in a real browser.
 "npm:agent-device" = "0.21.46" # device/app automation CLI for agents (Callstack): Launch and drive the Bindcalm macOS app.
