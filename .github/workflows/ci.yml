@@ -1,13 +1,20 @@
+# The macOS tests and the SonarCloud scan run side by side; a failed job stops the other.
+# A pull request starts this once, when it is opened or marked ready for review; drafts and later
+# pushes start nothing. Comment `/ci` or `run ci` on the pull request to run it for the last commit
+# (ci-command.yml). GitHub does not count such a run on the pull request, so `manual-result` copies
+# its result to the commit.
 name: CI
 
 on:
   pull_request:
+    types: [opened, reopened, ready_for_review]
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'push' && github.ref || github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
@@ -15,8 +22,11 @@ permissions:
 jobs:
   test:
     # Org variable MACOS_CI_DISABLED=true skips this macOS job.
-    if: vars.MACOS_CI_DISABLED != 'true'
+    if: vars.MACOS_CI_DISABLED != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,3 +40,25 @@ jobs:
         run: swift test
       - name: Build
         run: swift build && swift build -c release
+
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+
+  # Skips drafts by its own condition.
+  sonar:
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/sonarcloud.yml
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  manual-result:
+    name: manual result
+    needs: [test, sonar]
+    if: always() && github.event_name == 'workflow_dispatch'
+    permissions:
+      statuses: write
+    uses: pyrlyn/ci/.github/workflows/ci-report.yml@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+    with:
+      needs: ${{ toJSON(needs) }}
