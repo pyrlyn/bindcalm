@@ -33,7 +33,8 @@ public enum BetterTouchToolParser {
     private static func trigger(_ dict: [String: Any], appBundleID: String?, appName: String?) -> ParsedConfigHotKey? {
         guard ConfigFiles.string(dict["BTTTriggerClass"]) == "BTTTriggerTypeKeyboardShortcut",
               let keyCode = ConfigFiles.int(dict["BTTShortcutKeyCode"]), keyCode >= 0, keyCode < 128 else { return nil }
-        let modifiers = ModifierSet(cocoa: UInt64(ConfigFiles.int(dict["BTTShortcutModifierKeys"]) ?? 0))
+        let mask = ConfigFiles.int(dict["BTTShortcutModifierKeys"]) ?? 0
+        guard let modifiers = ConfigFiles.cocoaModifiers(mask) else { return nil }
         let combo = KeyCombo(keyCode: UInt16(keyCode), modifiers: modifiers)
         guard ConfigFiles.accepts(combo) else { return nil }
         let enabled = ConfigFiles.enabledFlag(in: dict, keys: ["BTTEnabled2", "BTTEnabled"])

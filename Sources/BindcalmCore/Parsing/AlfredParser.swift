@@ -59,7 +59,8 @@ public enum AlfredParser {
         guard let key, let modifiers, key >= 0, key < 128 else { return nil }
         let text = label?.trimmingCharacters(in: .whitespaces) ?? ""
         if modifiers == 0, text.isEmpty { return nil }
-        let combo = KeyCombo(keyCode: UInt16(key), modifiers: ModifierSet(cocoa: UInt64(modifiers)))
+        guard let flags = ConfigFiles.cocoaModifiers(modifiers) else { return nil }
+        let combo = KeyCombo(keyCode: UInt16(key), modifiers: flags)
         guard ConfigFiles.accepts(combo) else { return nil }
         return ParsedConfigHotKey(combo: combo, action: action, enabled: enabled, source: source)
     }

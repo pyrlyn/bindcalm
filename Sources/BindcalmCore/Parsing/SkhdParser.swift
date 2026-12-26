@@ -23,8 +23,10 @@ public enum SkhdParser {
                 continue
             }
             if let hotkey = parseLine(trimmed) { found.append(hotkey) }
-            let balance = bracketBalance(trimmed)
-            if balance > 0 { bracketDepth = balance }
+            // Only a process map opens a block. Brackets inside a shell command are ordinary text.
+            if stripModes(trimmed).first(where: { ":;[".contains($0) }) == "[" {
+                bracketDepth = max(0, bracketBalance(trimmed))
+            }
         }
         return found
     }
