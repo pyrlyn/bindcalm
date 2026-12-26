@@ -1,3 +1,10 @@
+---
+title: "Detection methods and their limitations"
+tags:
+  - bindcalm
+  - reference
+---
+
 # Detection methods and their limitations
 
 | # | Strategy (`id`) | Reads | Confidence | Needs |

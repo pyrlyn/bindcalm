@@ -6,3 +6,5 @@ dist/
 *.xcodeproj/xcuserdata/
 .DS_Store
 xcode/*.xcodeproj/
+.obsidian/workspace*.json
+.obsidian/cache
