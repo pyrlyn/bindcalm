@@ -61,3 +61,14 @@ Releases go through pyrlyn/ci `release-apple-desktop.yml`, called by `.github/wo
 (Release configuration, Developer ID signed and notarised). Org secrets, by name: `MACOS_CERTIFICATE`,
 `MACOS_CERTIFICATE_PWD`, `APPSTORE_CONNECT_KEY` (.p8), `APPSTORE_CONNECT_KEY_ID`,
 `APPSTORE_CONNECT_ISSUER_ID`. Day-to-day builds stay on SwiftPM (`scripts/bundle.sh`).
+
+## CI workflows
+
+`.github/workflows/*.yml` are generated from the CUE package in `ci/cue`, which takes the shared
+rules from [pyrlyn/ci](https://github.com/pyrlyn/ci). Edit the CUE, never the YAML:
+
+```bash
+bash ci/cue/gen.sh         # write the workflows
+bash ci/cue/gen.sh check   # fail when they differ
+bash ci/cue/gen.sh update  # take the newest pyrlyn/ci, then write them
+```
