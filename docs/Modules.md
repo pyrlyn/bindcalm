@@ -146,6 +146,7 @@ XCTest suites for the pure logic.
 | `ParserTests.swift` | Key-equivalent, menu glyph, hotkey-string, symbolic hotkey and Services parsing; the tiling-item filter |
 | `FormatDetectorTests.swift` | Shortcut-library formats in preference data |
 | `ConfigFileParserTests.swift` | The seven third-party config parsers |
+| `MalformedConfigTests.swift` | Malformed values in third-party configs are skipped |
 | `ConflictAnalyzerTests.swift` | Conflict rules, grouping and layout conflicts |
 | `ShortcutRankingTests.swift` | Hook-layer ranking and ties |
 | `MenuClaimRefreshTests.swift` | Replacing one app's menu claims |

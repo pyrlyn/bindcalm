@@ -53,7 +53,8 @@ Open and planned, according to the plan files:
 > [!note]
 > [AGENTS.md](../AGENTS.md) and [xcode/project.yml](../xcode/project.yml) describe a release
 > build through an XcodeGen project and a `release.yml` workflow. The XcodeGen spec is in the
-> repository; the workflow file is not, so `.github/workflows/` contains only `ci.yml`.
+> repository; the workflow file is not. The workflows that exist are described in
+> [[Build#Continuous integration]].
 
 ## Platform and dependencies
 

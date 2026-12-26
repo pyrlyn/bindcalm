@@ -15,9 +15,8 @@ tags:
 | Swift tools version | 6.0, Swift 5 language mode | [Package.swift](../Package.swift) |
 | Deployment target | macOS 14 | [Package.swift](../Package.swift) |
 | codesign | ships with the Xcode command line tools | [toolchain.md](../toolchain.md) |
-| xcodegen | 2.49.0 | [mise.toml](../mise.toml) |
-| node | 26.15.0 | [mise.toml](../mise.toml) |
-| agent-browser, agent-device (npm) | 0.45.0, 0.21.46 | [mise.toml](../mise.toml) |
+| xcodegen, node | pinned | [mise.toml](../mise.toml) |
+| agent-browser, agent-device (npm) | pinned | [mise.toml](../mise.toml) |
 
 `mise.toml` pins tools only; it defines no tasks. The package has no dependencies beyond Apple
 frameworks.
@@ -64,14 +63,21 @@ scripts/bundle.sh && open dist/Bindcalm.app
 
 ## Continuous integration
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs on pull requests and on pushes to
-`main`, on `macos-latest`:
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs on pushes to `main` and once per
+pull request, when it is opened, reopened or marked ready for review. Drafts and later pushes
+start nothing. To run it again for the last commit, someone with write access comments `/ci` or
+`run ci` on the pull request ([ci-command.yml](../.github/workflows/ci-command.yml)); the
+`manual result` job then copies the outcome of that run to the commit.
 
-1. `swift test`
-2. `swift build && swift build -c release`
+Two jobs run side by side, and a failed one stops the other:
 
-The job is skipped when the organization variable `MACOS_CI_DISABLED` is `true`, and the test
-step is skipped when `SKIP_CI_TESTS` is `true`.
+- `test`, on macOS: `swift test`, then `swift build && swift build -c release`.
+- `sonar`: the SonarCloud scan in
+  [sonarcloud.yml](../.github/workflows/sonarcloud.yml), configured by
+  [sonar-project.properties](../sonar-project.properties).
+
+The `test` job is skipped when the organization variable `MACOS_CI_DISABLED` is `true`, and its
+test step is skipped when `SKIP_CI_TESTS` is `true`.
 
 ## Release build
 
