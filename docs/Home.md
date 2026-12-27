@@ -28,6 +28,7 @@ physical key combination and highlights conflicts. This note is the entry point 
   and what it cannot see.
 - [[research|Research: other macOS methods]]: APIs that were evaluated, worked examples and
   sources.
+- [[2026-12-27-review-notes|Review notes (Dec 27)]]: remarks from the third code review.
 
 ## Design
 
