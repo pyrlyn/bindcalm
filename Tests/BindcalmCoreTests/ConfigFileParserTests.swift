@@ -145,6 +145,61 @@ final class ConfigFileParserTests: XCTestCase {
         XCTAssertEqual(parsed[0].action, "Hammerspoon shortcut")
     }
 
+    func testHammerspoonDoubleDashInsideAStringIsNotAComment() {
+        let source = """
+        hs.hotkey.bind({"cmd", "alt"}, "left", "Window -- left half", function() end)
+        hs.hotkey.bind({"cmd", "alt"}, "right", 'Window -- right half', function() end)
+        hs.hotkey.bind({"ctrl"}, "k", "Say \\"hi\\" -- now", function() end) -- trailing comment
+        """
+        let parsed = HammerspoonParser.parse(source)
+        XCTAssertEqual(parsed.map(\.combo), [
+            KeyCombo(keyCode: 123, modifiers: [.command, .option]),
+            KeyCombo(keyCode: 124, modifiers: [.command, .option]),
+            KeyCombo(keyCode: 40, modifiers: [.control]),
+        ])
+        XCTAssertEqual(parsed.prefix(2).map(\.action), ["Window -- left half", "Window -- right half"])
+    }
+
+    func testHammerspoonLeveledLongCommentIsIgnored() {
+        let source = """
+        --[==[
+        hs.hotkey.bind({"cmd"}, "z", function() end)
+        ]==]
+        hs.hotkey.bind({"cmd"}, "y", function() end)
+        """
+        let parsed = HammerspoonParser.parse(source)
+        XCTAssertEqual(parsed.map(\.combo), [KeyCombo(keyCode: 16, modifiers: [.command])])
+    }
+
+    func testKarabinerGuiModifierAliasesAreCommand() throws {
+        let root = try json("""
+        {
+          "profiles": [
+            {
+              "name": "Default",
+              "selected": true,
+              "complex_modifications": {
+                "rules": [
+                  {
+                    "description": "Gui aliases",
+                    "manipulators": [
+                      { "type": "basic", "from": { "key_code": "k", "modifiers": { "mandatory": ["left_gui"] } } },
+                      { "type": "basic", "from": { "key_code": "j", "modifiers": { "mandatory": ["right_gui", "shift"] } } }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+        """)
+        let parsed = KarabinerParser.parse(root)
+        XCTAssertEqual(parsed.map(\.combo), [
+            KeyCombo(keyCode: 40, modifiers: [.command]),
+            KeyCombo(keyCode: 38, modifiers: [.command, .shift]),
+        ])
+    }
+
     func testBetterTouchToolPreset() throws {
         let root = try json("""
         {

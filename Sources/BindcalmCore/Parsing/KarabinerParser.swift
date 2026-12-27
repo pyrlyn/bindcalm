@@ -50,7 +50,7 @@ public enum KarabinerParser {
         var set: ModifierSet = []
         for name in names {
             switch name.lowercased() {
-            case "command", "left_command", "right_command": set.insert(.command)
+            case "command", "left_command", "right_command", "left_gui", "right_gui": set.insert(.command)
             case "shift", "left_shift", "right_shift": set.insert(.shift)
             case "option", "left_option", "right_option", "alt", "left_alt", "right_alt": set.insert(.option)
             case "control", "left_control", "right_control": set.insert(.control)
