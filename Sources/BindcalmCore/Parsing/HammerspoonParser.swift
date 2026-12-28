@@ -2,9 +2,10 @@ import Foundation
 
 /// Hammerspoon `hs.hotkey.bind` / `hs.hotkey.new` calls with a literal modifier table and a literal key.
 ///
-/// Bindings built from variables are invisible. Line comments (`--`) and long comments (`--[[ ... ]]`)
-/// are removed before matching, so a sample in a comment is not reported. The optional string after the
-/// key (the message argument) becomes the action.
+/// Bindings built from variables are invisible. Line comments (`--`) and long comments (`--[[ ... ]]`,
+/// `--[==[ ... ]==]`) are removed before matching, so a sample in a comment is not reported; `--` inside a
+/// quoted string is text, not a comment. The optional string after the key (the message argument) becomes
+/// the action.
 public enum HammerspoonParser {
     public static func parse(_ source: String) -> [ParsedConfigHotKey] {
         let text = stripComments(source)
@@ -63,27 +64,74 @@ public enum HammerspoonParser {
         "padminus": 78, "padequal": 81, "pad*": 67, "pad/": 75, "pad.": 65,
     ]
 
+    /// Removes Lua comments: `-- line` and long comments of any level (`--[[ ... ]]`, `--[==[ ... ]==]`).
+    /// Quoted strings and long strings are copied as they are, so `--` inside a message is not a comment.
     static func stripComments(_ source: String) -> String {
         var result = ""
         var index = source.startIndex
         while index < source.endIndex {
-            if source[index...].hasPrefix("--[[") {
-                let start = source.index(index, offsetBy: 4)
-                if let end = source.range(of: "]]", range: start..<source.endIndex) {
+            let char = source[index]
+            if char == "\"" || char == "'" {
+                let end = quotedStringEnd(source, from: index)
+                result += source[index..<end]
+                index = end
+                continue
+            }
+            if char == "[", let bracket = longBracket(source, at: index) {
+                let end = source.range(of: bracket.close, range: bracket.contentStart..<source.endIndex)?.upperBound
+                    ?? source.endIndex
+                result += source[index..<end]
+                index = end
+                continue
+            }
+            if source[index...].hasPrefix("--") {
+                let afterDashes = source.index(index, offsetBy: 2)
+                if let bracket = longBracket(source, at: afterDashes),
+                   let end = source.range(of: bracket.close, range: bracket.contentStart..<source.endIndex) {
                     index = end.upperBound
                     continue
                 }
-            }
-            if source[index...].hasPrefix("--") {
-                if let newline = source[index...].firstIndex(of: "\n") {
+                if let newline = source[index...].firstIndex(where: \.isNewline) {
                     index = newline
                     continue
                 }
                 break
             }
-            result.append(source[index])
+            result.append(char)
             index = source.index(after: index)
         }
         return result
+    }
+
+    /// End of the quoted string that opens at `start` (just past its closing quote). A backslash escapes the
+    /// next character. An unterminated string ends at the line break, as Lua does.
+    private static func quotedStringEnd(_ source: String, from start: String.Index) -> String.Index {
+        let quote = source[start]
+        var index = source.index(after: start)
+        while index < source.endIndex {
+            let char = source[index]
+            if char == "\\" {
+                index = source.index(after: index)
+                if index < source.endIndex { index = source.index(after: index) }
+                continue
+            }
+            if char.isNewline { return index }
+            index = source.index(after: index)
+            if char == quote { return index }
+        }
+        return source.endIndex
+    }
+
+    /// A Lua long bracket `[[`, `[=[`, `[==[`, ... at `index`: where its content starts and its closing bracket.
+    private static func longBracket(_ source: String, at index: String.Index) -> (contentStart: String.Index, close: String)? {
+        guard index < source.endIndex, source[index] == "[" else { return nil }
+        var cursor = source.index(after: index)
+        var level = 0
+        while cursor < source.endIndex, source[cursor] == "=" {
+            level += 1
+            cursor = source.index(after: cursor)
+        }
+        guard cursor < source.endIndex, source[cursor] == "[" else { return nil }
+        return (source.index(after: cursor), "]" + String(repeating: "=", count: level) + "]")
     }
 }
