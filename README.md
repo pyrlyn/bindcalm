@@ -1,3 +1,6 @@
+> [!WARNING]
+> **In development.** This project has no stable release yet.
+
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> Bindcalm</h1>
 
 A macOS app that collects keyboard shortcuts from every source it can reach — system symbolic hotkeys,
