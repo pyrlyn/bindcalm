@@ -15,6 +15,7 @@ physical key combination and highlights conflicts. This note is the entry point 
 - [[Overview]]: what the project is, its current state and what is planned.
 - [[Usage]]: the app window, menu commands, headless CLI flags and permissions.
 - [[Build]]: toolchain, build, test, bundle and what CI runs.
+- [[remaining-work|Remaining work]]: what is still open, by priority.
 
 ## How it is built
 
