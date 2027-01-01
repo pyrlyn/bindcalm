@@ -75,11 +75,13 @@ public enum KarabinerParser {
     }
 
     /// Karabiner's `key_code` names that are not a single ANSI character. Letters and digits fall through
-    /// to the US table (`a` → 0, `1` → 18).
+    /// to the US table (`a` → 0, `1` → 18). The two ISO-only keys follow their USB usages: `non_us_pound`
+    /// (0x32) is the ISO variant of the backslash key, `non_us_backslash` (0x64) is kVK_ISO_Section.
     private static let keyCodes: [String: UInt16] = [
         "return_or_enter": 36, "escape": 53, "delete_or_backspace": 51, "delete_forward": 117,
         "tab": 48, "spacebar": 49, "hyphen": 27, "equal_sign": 24, "open_bracket": 33,
-        "close_bracket": 30, "backslash": 42, "non_us_pound": 10, "semicolon": 41, "quote": 39,
+        "close_bracket": 30, "backslash": 42, "non_us_pound": 42, "non_us_backslash": 10,
+        "semicolon": 41, "quote": 39,
         "grave_accent_and_tilde": 50, "comma": 43, "period": 47, "slash": 44, "caps_lock": 57,
         "up_arrow": 126, "down_arrow": 125, "left_arrow": 123, "right_arrow": 124,
         "page_up": 116, "page_down": 121, "home": 115, "end": 119, "help": 114,

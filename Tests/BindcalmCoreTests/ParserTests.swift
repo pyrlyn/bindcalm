@@ -48,6 +48,29 @@ final class ParserTests: XCTestCase {
         XCTAssertNil(KeyEquivalentParser.parseHotKeyString("k"))
     }
 
+    func testHotKeyStringsWithPlusOrMinusAsTheKey() {
+        let minus = KeyCombo(keyCode: 27, modifiers: [.command])
+        XCTAssertEqual(KeyEquivalentParser.parseHotKeyString("⌘-"), minus)
+        XCTAssertEqual(KeyEquivalentParser.parseHotKeyString("cmd+-"), minus)
+        XCTAssertEqual(KeyEquivalentParser.parseHotKeyString("cmd--"), minus)
+        XCTAssertEqual(KeyEquivalentParser.parseHotKeyString("cmd + -"), minus)
+        XCTAssertEqual(KeyEquivalentParser.parseHotKeyString("ctrl+alt+-"), KeyCombo(keyCode: 27, modifiers: [.control, .option]))
+        // `+` is ⇧= on the US layout, the same as the Cocoa key equivalent "@+".
+        let plus = KeyEquivalentParser.parseUserKeyEquivalent("@+")
+        XCTAssertEqual(plus, KeyCombo(keyCode: 24, modifiers: [.command, .shift]))
+        XCTAssertEqual(KeyEquivalentParser.parseHotKeyString("⌘+"), plus)
+        XCTAssertEqual(KeyEquivalentParser.parseHotKeyString("cmd++"), plus)
+        for text in ["+", "-", "++", "--", "cmd-", "cmd+", "cmd -", "shift+-", "hello--", "cmd+k--"] {
+            XCTAssertNil(KeyEquivalentParser.parseHotKeyString(text), text)
+        }
+    }
+
+    func testMethodListReportsUnknownIds() {
+        let list = DiscoveryMethod.parseList("skhd, karabiner,skdh,")
+        XCTAssertEqual(list.methods, [.skhd, .karabiner])
+        XCTAssertEqual(list.unknown, ["skdh"])
+    }
+
     func testSymbolicHotKeysPlist() {
         let root: [String: Any] = [
             "64": ["enabled": true, "value": ["parameters": [32, 49, 1_048_576], "type": "standard"]],

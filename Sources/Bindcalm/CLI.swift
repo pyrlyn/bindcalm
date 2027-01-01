@@ -8,6 +8,7 @@ enum CLI {
       --dump           Run the enabled strategies once and print a JSON report to stdout.
       --summary        With --dump: print a short human-readable summary instead of JSON.
       --methods        Comma-separated strategy ids to run (default: the app's default set).
+                       An unknown id is an error.
       --all-methods    Run every strategy, including ones that are off by default.
       --probe-symbols  Print which private/undocumented symbols resolve via dlsym.
 
@@ -38,7 +39,12 @@ enum CLI {
         var enabled = StrategyRegistry.defaultEnabled
         if args.contains("--all-methods") { enabled = Set(DiscoveryMethod.allCases) }
         if let index = args.firstIndex(of: "--methods"), index + 1 < args.count {
-            enabled = Set(args[index + 1].split(separator: ",").compactMap { DiscoveryMethod(rawValue: String($0)) })
+            let (methods, unknown) = DiscoveryMethod.parseList(args[index + 1])
+            guard unknown.isEmpty else {
+                let known = DiscoveryMethod.allCases.map(\.rawValue).joined(separator: ", ")
+                fail("unknown strategy id: \(unknown.joined(separator: ", "))\nStrategy ids: \(known)")
+            }
+            enabled = methods
         }
         let context = DiscoveryContext(layouts: LayoutService.snapshot())
         let outcome = await ScanEngine.run(enabled: enabled, context: context)
@@ -51,6 +57,11 @@ enum CLI {
             FileHandle.standardOutput.write(data)
             print()
         }
+    }
+
+    static func fail(_ message: String) -> Never {
+        FileHandle.standardError.write(Data("Bindcalm: \(message)\n".utf8))
+        exit(1)
     }
 
     static func printSummary(_ report: DumpReport, groups: [HotKeyGroup]) {

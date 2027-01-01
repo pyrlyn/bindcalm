@@ -9,7 +9,8 @@ import Foundation
 public enum HammerspoonParser {
     public static func parse(_ source: String) -> [ParsedConfigHotKey] {
         let text = stripComments(source)
-        let pattern = "hs\\.hotkey\\.(?:bind|new)\\s*\\(\\s*\\{([^}]*)\\}\\s*,\\s*(['\"])(.*?)\\2(?:\\s*,\\s*(['\"])(.*?)\\4)?"
+        // Inside the quotes a backslash takes the next character with it, so `\"` does not end the string.
+        let pattern = #"hs\.hotkey\.(?:bind|new)\s*\(\s*\{([^}]*)\}\s*,\s*(['"])((?:\\.|[^\\])*?)\2(?:\s*,\s*(['"])((?:\\.|[^\\])*?)\4)?"#
         guard let expression = try? NSRegularExpression(pattern: pattern, options: [.dotMatchesLineSeparators]) else {
             return []
         }
@@ -19,12 +20,12 @@ public enum HammerspoonParser {
             guard let modifierRange = Range(match.range(at: 1), in: text),
                   let keyRange = Range(match.range(at: 3), in: text) else { continue }
             let modifiers = modifiers(from: String(text[modifierRange]))
-            guard let keyCode = keyCode(for: String(text[keyRange])) else { continue }
+            guard let keyCode = keyCode(for: unescaped(String(text[keyRange]))) else { continue }
             let combo = KeyCombo(keyCode: keyCode, modifiers: modifiers)
             guard ConfigFiles.accepts(combo) else { continue }
             let message: String
             if match.range(at: 5).location != NSNotFound, let messageRange = Range(match.range(at: 5), in: text) {
-                message = String(text[messageRange])
+                message = unescaped(String(text[messageRange]))
             } else {
                 message = "Hammerspoon shortcut"
             }
@@ -32,6 +33,11 @@ public enum HammerspoonParser {
                                             source: "hs.hotkey → \(String(text[keyRange]))"))
         }
         return found
+    }
+
+    /// Drops the backslash of an escaped quote or backslash. Other Lua escapes stay as written.
+    private static func unescaped(_ literal: String) -> String {
+        literal.replacingOccurrences(of: #"\\(["'\\])"#, with: "$1", options: .regularExpression)
     }
 
     static func modifiers(from table: String) -> ModifierSet {
