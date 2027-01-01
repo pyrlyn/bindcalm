@@ -22,6 +22,17 @@ public enum DiscoveryMethod: String, Codable, CaseIterable, Sendable, Identifiab
     case cgEventTap
 
     public var id: String { rawValue }
+
+    /// Reads a comma-separated list of ids, as `--methods` takes it. Ids that name no method come back in `unknown`.
+    public static func parseList(_ list: String) -> (methods: Set<DiscoveryMethod>, unknown: [String]) {
+        var methods: Set<DiscoveryMethod> = []
+        var unknown: [String] = []
+        for part in list.split(separator: ",") {
+            let id = part.trimmingCharacters(in: .whitespaces)
+            if let method = DiscoveryMethod(rawValue: id) { methods.insert(method) } else { unknown.append(id) }
+        }
+        return (methods, unknown)
+    }
 }
 
 public enum Confidence: String, Codable, Sendable, Comparable, CaseIterable {

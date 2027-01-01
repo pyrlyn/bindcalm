@@ -53,7 +53,8 @@ enum ConfigFiles {
         guard let number = any as? NSNumber else { return nil }
         guard CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
         let value = number.doubleValue
-        guard value.rounded() == value, value <= Double(Int.max), value >= Double(Int.min) else { return nil }
+        // `Double(Int.max)` rounds up to 2^63, which `Int` cannot hold, so the upper bound is exclusive.
+        guard value.rounded() == value, value < 0x1p63, value >= -0x1p63 else { return nil }
         return number.intValue
     }
 

@@ -89,6 +89,14 @@ final class MalformedConfigTests: XCTestCase {
         )
     }
 
+    func testIntegersOutsideTheIntRangeAreRefused() {
+        XCTAssertNil(ConfigFiles.int(NSNumber(value: UInt64(1) << 63)))
+        XCTAssertNil(ConfigFiles.int(NSNumber(value: 0x1p63)))
+        XCTAssertNil(ConfigFiles.int(NSNumber(value: -0x1p64)))
+        XCTAssertEqual(ConfigFiles.int(NSNumber(value: 0x1p62)), 1 << 62)
+        XCTAssertEqual(ConfigFiles.int(NSNumber(value: Int.min)), Int.min)
+    }
+
     private func json(_ text: String) throws -> Any {
         try JSONSerialization.jsonObject(with: Data(text.utf8))
     }

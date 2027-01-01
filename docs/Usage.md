@@ -72,7 +72,7 @@ Usage: Bindcalm [--dump [--summary] [--methods id,id] [--all-methods]] [--probe-
 | --- | --- |
 | `--dump` | Run the enabled strategies once and print a JSON report to stdout |
 | `--summary` | With `--dump`: print a short readable summary instead of JSON |
-| `--methods id,id` | Comma-separated strategy ids to run; the default is the app's default set |
+| `--methods id,id` | Comma-separated strategy ids to run; the default is the app's default set. An unknown id is reported on stderr, nothing runs and the exit code is 1 |
 | `--all-methods` | Run every strategy, including ones that are off by default |
 | `--probe-symbols` | Print which private or undocumented symbols resolve through `dlsym` |
 | `--help` | Print the usage text and the list of strategy ids |

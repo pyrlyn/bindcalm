@@ -104,6 +104,8 @@ public enum KeyEquivalentParser {
 
     /// Free-form hotkey strings found in third-party preferences:
     /// Raycast-style "Option-Command-49", "cmd+shift+k", "ctrl-alt-space", "⌘⇧K".
+    /// `+` and `-` separate the parts, and are the key when they come last, after a modifier symbol ("⌘-")
+    /// or after another separator ("cmd++", "ctrl+-"). `+` needs Shift, as in `combo(forCharacter:)`.
     /// Returns nil for anything that is not clearly a shortcut, to keep the heuristic scan quiet.
     public static func parseHotKeyString(_ raw: String) -> KeyCombo? {
         let text = raw.trimmingCharacters(in: .whitespaces)
@@ -115,6 +117,9 @@ public enum KeyEquivalentParser {
             mods.formUnion(mod)
             body = body.dropFirst()
         }
+        if !mods.isEmpty, body == "+" || body == "-" {
+            return separatorKey(body, modifiers: mods)
+        }
         if !mods.isEmpty, !body.isEmpty, !body.contains("+"), !body.contains("-") {
             if let code = keyCode(forToken: String(body)) {
                 return accept(KeyCombo(keyCode: code, modifiers: mods))
@@ -123,12 +128,12 @@ public enum KeyEquivalentParser {
         }
 
         let tokens = text.split(whereSeparator: { "+- ".contains($0) }).map { String($0) }
-        guard tokens.count >= 2, let last = tokens.last else { return nil }
-        mods = []
-        for token in tokens.dropLast() {
-            guard let mod = modifierWords[token.lowercased()] else { return nil }
-            mods.formUnion(mod)
+        let beforeLast = text.dropLast().trimmingCharacters(in: .whitespaces)
+        if text.hasSuffix("+") || text.hasSuffix("-"), beforeLast.hasSuffix("+") || beforeLast.hasSuffix("-") {
+            guard let named = modifiers(named: tokens) else { return nil }
+            return separatorKey(text.suffix(1), modifiers: named)
         }
+        guard tokens.count >= 2, let last = tokens.last, let named = modifiers(named: tokens.dropLast()) else { return nil }
         let code: UInt16?
         if let number = Int(last), number >= 0, number < 128, last.count > 1 || tokens.first.map({ $0.first?.isUppercase ?? false }) == true {
             // Raycast stores the virtual key code itself ("Command-49").
@@ -137,7 +142,22 @@ public enum KeyEquivalentParser {
             code = keyCode(forToken: last)
         }
         guard let code else { return nil }
-        return accept(KeyCombo(keyCode: code, modifiers: mods))
+        return accept(KeyCombo(keyCode: code, modifiers: named))
+    }
+
+    /// The union of the modifier words, or nil when one of them is not a modifier.
+    private static func modifiers(named tokens: some Sequence<String>) -> ModifierSet? {
+        var mods: ModifierSet = []
+        for token in tokens {
+            guard let mod = modifierWords[token.lowercased()] else { return nil }
+            mods.formUnion(mod)
+        }
+        return mods
+    }
+
+    /// A shortcut whose key is `+` or `-`, the two characters that otherwise separate the parts.
+    private static func separatorKey(_ key: Substring, modifiers: ModifierSet) -> KeyCombo? {
+        combo(forCharacter: String(key), modifiers: modifiers, uppercaseImpliesShift: false).flatMap(accept)
     }
 
     static func keyCode(forToken token: String) -> UInt16? {

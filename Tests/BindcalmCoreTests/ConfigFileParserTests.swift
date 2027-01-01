@@ -157,7 +157,19 @@ final class ConfigFileParserTests: XCTestCase {
             KeyCombo(keyCode: 124, modifiers: [.command, .option]),
             KeyCombo(keyCode: 40, modifiers: [.control]),
         ])
-        XCTAssertEqual(parsed.prefix(2).map(\.action), ["Window -- left half", "Window -- right half"])
+        XCTAssertEqual(parsed.map(\.action), ["Window -- left half", "Window -- right half", "Say \"hi\" -- now"])
+    }
+
+    func testHammerspoonEscapesInsideQuotes() {
+        let source = #"""
+        hs.hotkey.bind({"cmd"}, "k", "Say \"hi\", then \"bye\"", function() end)
+        hs.hotkey.bind({"cmd"}, 'j', 'It\'s here', function() end)
+        hs.hotkey.bind({"cmd"}, "l", "Ends with \\", function() end)
+        hs.hotkey.bind({"cmd"}, "\\", "Backslash", function() end)
+        """#
+        let parsed = HammerspoonParser.parse(source)
+        XCTAssertEqual(parsed.map(\.action), [#"Say "hi", then "bye""#, "It's here", #"Ends with \"#, "Backslash"])
+        XCTAssertEqual(parsed.map(\.combo.keyCode), [40, 38, 37, 42])
     }
 
     func testHammerspoonLeveledLongCommentIsIgnored() {
@@ -198,6 +210,11 @@ final class ConfigFileParserTests: XCTestCase {
             KeyCombo(keyCode: 40, modifiers: [.command]),
             KeyCombo(keyCode: 38, modifiers: [.command, .shift]),
         ])
+    }
+
+    func testKarabinerISOKeys() {
+        XCTAssertEqual(KarabinerParser.keyCode(for: "non_us_pound"), KarabinerParser.keyCode(for: "backslash"))
+        XCTAssertEqual(KarabinerParser.keyCode(for: "non_us_backslash"), KeyCodes.usCharacters["§"])
     }
 
     func testBetterTouchToolPreset() throws {
